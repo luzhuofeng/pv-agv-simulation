@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.csv -text
+/layout.txt -text
+/layout_three_lines.txt -text
+/experiments/layout_b_20261126/layout_parallel_oneway.txt -text
+/experiments/order_wave_20261126/src_independent/** -text

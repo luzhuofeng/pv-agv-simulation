@@ -1,0 +1,83 @@
+# Synthetic geometry. Each grid edge is 1 metre; processing times are seconds.
+# ROW y xmin xmax direction; COL x ymin ymax direction; SPUR x y1 y2
+ROW 2 0 20 EAST
+ROW 6 0 20 WEST
+COL 20 2 6 SOUTH
+COL 0 2 6 NORTH
+# Machine inputs branch north from the eastbound aisle; outputs branch south
+# from the westbound aisle. Every endpoint is distinct.
+SPUR 1 1 2
+SPUR 2 1 2
+SPUR 3 1 2
+SPUR 4 1 2
+SPUR 5 1 2
+SPUR 6 1 2
+SPUR 7 1 2
+SPUR 8 1 2
+SPUR 9 1 2
+SPUR 10 1 2
+SPUR 11 1 2
+SPUR 12 1 2
+SPUR 13 1 2
+SPUR 14 1 2
+SPUR 15 1 2
+SPUR 19 1 2
+SPUR 1 6 7
+SPUR 2 6 7
+SPUR 3 6 7
+SPUR 4 6 7
+SPUR 5 6 7
+SPUR 6 6 7
+SPUR 7 6 7
+SPUR 8 6 7
+SPUR 9 6 7
+SPUR 10 6 7
+SPUR 11 6 7
+SPUR 12 6 7
+SPUR 13 6 7
+SPUR 14 6 7
+SPUR 15 6 7
+SPUR 19 6 7
+# Twelve independent off-aisle parking spurs.
+SPUR 1 2 3
+SPUR 2 2 3
+SPUR 3 2 3
+SPUR 4 2 3
+SPUR 5 2 3
+SPUR 6 2 3
+SPUR 7 2 3
+SPUR 8 2 3
+SPUR 9 2 3
+SPUR 10 2 3
+SPUR 11 2 3
+SPUR 12 2 3
+# MACHINE stage input-x input-y output-x output-y process-seconds output-batches
+MACHINE 0 1 1 1 7 186 4
+MACHINE 0 2 1 2 7 186 4
+MACHINE 0 3 1 3 7 186 4
+MACHINE 1 4 1 4 7 312 1
+MACHINE 1 5 1 5 7 312 1
+MACHINE 1 6 1 6 7 312 1
+MACHINE 2 7 1 7 7 198 1
+MACHINE 2 8 1 8 7 198 1
+MACHINE 2 9 1 9 7 198 1
+MACHINE 3 10 1 10 7 174 1
+MACHINE 3 11 1 11 7 174 1
+MACHINE 3 12 1 12 7 174 1
+MACHINE 4 13 1 13 7 192 1
+MACHINE 4 14 1 14 7 192 1
+MACHINE 4 15 1 15 7 192 1
+RAW 19 1
+FINISHED 19 7
+PARK 1 3
+PARK 2 3
+PARK 3 3
+PARK 4 3
+PARK 5 3
+PARK 6 3
+PARK 7 3
+PARK 8 3
+PARK 9 3
+PARK 10 3
+PARK 11 3
+PARK 12 3

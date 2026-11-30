@@ -1,0 +1,39 @@
+{
+  "profiles": {
+    "steady": "770b1a344a60a8795e5cfeeb8d30bed7e343c5073c3c92dad44b8866a69c540f",
+    "balanced": "bcfd22fb640816e8ce93930b388887c842f0094d6953a01c58e447d8dcc7fd59",
+    "localized": "be67f21a15bfb3c9fd441cc2b99835542bd8aa684b192164c375385eb34a8a1d"
+  },
+  "cars": [
+    12,
+    30,
+    48
+  ],
+  "weights": [
+    "0",
+    "0.75",
+    "1.5",
+    "4"
+  ],
+  "seeds": [
+    449,
+    563,
+    677
+  ],
+  "batches": 180,
+  "horizon_s": 14400,
+  "battery_wh": 600,
+  "window_s": 30,
+  "binary_sha256": "dd53f690474d7b8c10a045c554fa714454da7b5a1af60f41c8f8d18472188347",
+  "layout_sha256": "df84f9b34ebda7cc6ab2d582b284e47c5ffb3cb644de263ab1eb14a58f3337bf",
+  "source_sha256": {
+    "battery.hpp": "ab333e457890520c7e3967c0cd807d74837a95da652e57c61463ac7d4993c499",
+    "dqn_agent.hpp": "a1405495a449ef10c1258ed711e15a1530b7b258f28c1abadfdf7e4d7eed526e",
+    "dqn_grid.hpp": "ab69534813c619e36b3f2b7e5446cb7937036932b7761c87b26dd9192d108d62",
+    "dqn_route.hpp": "7809614d5840bcace76bc6760dc3a14a0fc6b28b8379843c2a867ebedf7094cb",
+    "layout.hpp": "9a46b4367b98c522753388256d4bbc7db9e6173efb0222d5cccebe41c798bc1e",
+    "main.cpp": "eb660e334c6c94a3d1f811a31c33dc7293528827c465edaa2a8893ea0be26479",
+    "production.hpp": "6f19aa355076ab019ec8950d4e57b6d178677d998b48e99ca93dc46bbd4ca1f8",
+    "routing.hpp": "7eeba2af86e34001eb3f801fe4813eb76bd13d343014a39edfa128831434e8b1"
+  }
+}

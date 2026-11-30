@@ -1,0 +1,57 @@
+set(trace "${CMAKE_CURRENT_BINARY_DIR}/battery_test_trace.csv")
+execute_process(COMMAND "${SIM}" layout_three_lines.txt full 6 30 0.8 42
+                --chain --battery-wh=25 "--trace=${trace}"
+                RESULT_VARIABLE code OUTPUT_VARIABLE result ERROR_VARIABLE error)
+if(NOT code EQUAL 0 OR NOT result MATCHES "^full,6,30,0\\.8000,42,1,")
+  message(FATAL_ERROR "Battery run did not complete: ${code} ${result} ${error}")
+endif()
+file(STRINGS "${trace}" events)
+set(resumed FALSE)
+set(chained FALSE)
+set(final_count 0)
+foreach(event IN LISTS events)
+  if(event MATCHES "^[^,]+,([0-9]+),charge_start,.*wh=([0-9.]+)$")
+    set(charging_${CMAKE_MATCH_1} TRUE)
+    if(CMAKE_MATCH_2 LESS 3.75 OR CMAKE_MATCH_2 GREATER_EQUAL 25)
+      message(FATAL_ERROR "Invalid initial charge balance: ${event}")
+    endif()
+  elseif(event MATCHES "^[^,]+,([0-9]+),charge_end,.*wh=25\\.000000$")
+    set(charged_${CMAKE_MATCH_1} TRUE)
+    set(charging_${CMAKE_MATCH_1} FALSE)
+  elseif(event MATCHES "^[^,]+,([0-9]+),(dispatch|chain),")
+    if(charging_${CMAKE_MATCH_1})
+      message(FATAL_ERROR "Charging vehicle received a task: ${event}")
+    endif()
+    if(charged_${CMAKE_MATCH_1})
+      set(resumed TRUE)
+    endif()
+    if(CMAKE_MATCH_2 STREQUAL "chain")
+      set(chained TRUE)
+    endif()
+  elseif(event MATCHES ",battery_final,.*wh=([0-9.]+)$")
+    math(EXPR final_count "${final_count} + 1")
+    if(CMAKE_MATCH_1 LESS 3.75 OR CMAKE_MATCH_1 GREATER 25)
+      message(FATAL_ERROR "Final charge outside bounds: ${event}")
+    endif()
+  endif()
+endforeach()
+if(NOT resumed OR NOT chained OR NOT final_count EQUAL 6)
+  message(FATAL_ERROR "Expected recharging, resumed work, chaining and six final balances")
+endif()
+
+execute_process(COMMAND "${SIM}" layout_three_lines.txt full 1 2 0.8 42
+                --battery-wh=0.1 --stall=100
+                RESULT_VARIABLE code OUTPUT_VARIABLE result ERROR_VARIABLE error)
+if(NOT code EQUAL 1 OR NOT result MATCHES "^full,1,2,0\\.8000,42,0,[^,]+,0,"
+   OR NOT error MATCHES "battery_infeasible")
+  message(FATAL_ERROR "Infeasible battery unexpectedly dispatched work: ${code} ${result} ${error}")
+endif()
+
+execute_process(COMMAND "${SIM}" layout_three_lines.txt full 1 3 0.8 42
+                --battery-wh=25 --charge-w=3 --horizon=40000 "--trace=${trace}"
+                RESULT_VARIABLE code OUTPUT_VARIABLE result ERROR_VARIABLE error)
+file(READ "${trace}" slow_charge_events)
+if(NOT code EQUAL 0 OR NOT result MATCHES "^full,1,3,0\\.8000,42,0,40000\\.0000,"
+   OR NOT slow_charge_events MATCHES ",0,charge_end,[^\n]+\n[^\n]+,0,dispatch,")
+  message(FATAL_ERROR "Vehicle did not resume after slow charging: ${code} ${result} ${error}")
+endif()
