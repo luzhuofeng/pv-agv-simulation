@@ -273,7 +273,17 @@ public:
                     pv::routing_detail::distancesTo(input_.graph, order.pickup));
             }
         }
-        if (strategy_ == Strategy::Relocate) waitingNodes_ = safeWaitingNodes();
+        if (strategy_ == Strategy::Relocate) {
+            waitingNodes_ = safeWaitingNodes();
+            std::vector<std::set<int>> neighbors(input_.graph.adj.size());
+            for (const auto& [ends, edge] : input_.edges) {
+                neighbors[ends.first].insert(ends.second);
+                neighbors[ends.second].insert(ends.first);
+            }
+            for (int node : waitingNodes_) {
+                if (neighbors[node].size() == 1) leafWaitingNodes_.insert(node);
+            }
+        }
     }
 
     void run() {
@@ -350,6 +360,7 @@ private:
     std::set<std::size_t> pending_;
     std::vector<Move> moves_;
     std::vector<int> waitingNodes_;
+    std::set<int> leafWaitingNodes_;
     std::vector<std::tuple<double, int, int, int, double, double, int, const char*>> relocations_;
     bool relocating_ = false;
     enum class Event { Unloaded, Parked };
@@ -611,14 +622,14 @@ private:
     };
 
     int recoveredOrder(const std::vector<std::size_t>& idle, std::size_t moved,
-                       const Trip& trip) const {
+                       const Trip& trip, const std::vector<std::size_t>& recoverable) const {
         // Try the pending orders at the same future clock time in both states.
         // This rules out accepting a move solely because an unrelated booking expires.
         auto trialReservations = reservations_;
         auto trialOwners = terminalOwner_;
         applyBookings(trialReservations, trialOwners, input_.vehicles[moved], trip);
         std::set<std::pair<int, int>> seen;
-        for (std::size_t orderIndex : pending_) {
+        for (std::size_t orderIndex : recoverable) {
             const auto& order = input_.orders[orderIndex];
             if (!seen.emplace(order.pickup, order.dropoff).second) continue;
             bool previouslyFeasible = false;
@@ -643,8 +654,21 @@ private:
         const auto services = serviceNodes();
         std::set<int> parked;
         for (int node : waitingNodes_) {
-            if (terminalOwner_[node] >= 0) parked.insert(node);
+            // A leaf waiting site is never interior to a directed route between
+            // distinct remaining nodes. Its occupancy cannot affect the test.
+            if (terminalOwner_[node] >= 0 && !leafWaitingNodes_.count(node)) {
+                parked.insert(node);
+            }
         }
+        std::set<int> idleOwners;
+        for (std::size_t index : idle) idleOwners.insert(input_.vehicles[index].id);
+        std::vector<std::size_t> recoverable;
+        for (std::size_t index : pending_) {
+            const int owner = terminalOwner_[input_.orders[index].dropoff];
+            // Moving one idle owner does not change any active vehicle's terminal hold.
+            if (owner < 0 || idleOwners.count(owner)) recoverable.push_back(index);
+        }
+        std::map<std::set<int>, std::map<int, bool>> topology;
         std::optional<Relocation> best;
         bool couldMove = false;
         const auto rank = [&](const Relocation& option) {
@@ -655,9 +679,15 @@ private:
             const auto& car = input_.vehicles[carIndex];
             auto otherParked = parked;
             otherParked.erase(car.node);
+            auto& reachableDestinations = topology[otherParked];
             for (int destination : waitingNodes_) {
-                if (destination == car.node || terminalOwner_[destination] >= 0
-                    || !preservesServiceConnectivity(destination, otherParked, services)) continue;
+                if (destination == car.node || terminalOwner_[destination] >= 0) continue;
+                auto [eligible, fresh] = reachableDestinations.emplace(destination, false);
+                if (fresh) {
+                    eligible->second = otherParked.empty()
+                        || preservesServiceConnectivity(destination, otherParked, services);
+                }
+                if (!eligible->second) continue;
                 double ready = now_;
                 for (const auto& booking : reservations_.nodes[destination]) {
                     if (booking.owner != car.id) ready = std::max(ready, booking.end);
@@ -671,13 +701,15 @@ private:
                 option.trip.nodes[destination].push_back({option.trip.idleAt, blockedUntil_, car.id});
                 if (!canCommit(reservations_, option.trip, car.id)) continue;
                 couldMove = true;
+                if (recoverable.empty()) break;
                 for (const auto& move : option.trip.moves) {
                     option.distance += input_.edges.at({move.from, move.to}).length;
                 }
                 if (best && rank(*best) <= rank(option)) continue;
-                option.restoredOrder = recoveredOrder(idle, carIndex, option.trip);
+                option.restoredOrder = recoveredOrder(idle, carIndex, option.trip, recoverable);
                 if (option.restoredOrder >= 0) best = std::move(option);
             }
+            if (recoverable.empty() && couldMove) break;
         }
         if (!best) {
             const auto reason = waitingNodes_.empty() ? "no_safe_waiting_node"
