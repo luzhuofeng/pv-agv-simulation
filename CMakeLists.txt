@@ -55,3 +55,13 @@ add_test(NAME rolling_replan_and_charge_priority COMMAND ${CMAKE_COMMAND}
 # Frozen independent-line release experiment used for reproduction.
 add_executable(pv_agv_order_wave experiments/order_wave_20261126/src_independent/main.cpp)
 target_compile_features(pv_agv_order_wave PRIVATE cxx_std_17)
+
+# Unified transport benchmark with optional yielding of blocking idle AGVs.
+add_executable(pv_deadlock_c experiments/deadlock/benchmark.cpp)
+target_compile_features(pv_deadlock_c PRIVATE cxx_std_17)
+target_include_directories(pv_deadlock_c PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+if(MSVC)
+  target_compile_options(pv_deadlock_c PRIVATE /W4)
+else()
+  target_compile_options(pv_deadlock_c PRIVATE -Wall -Wextra -Wpedantic)
+endif()

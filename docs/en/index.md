@@ -21,6 +21,7 @@ This project simulates multi-AGV pickup and delivery, traffic reservations, and 
 | [C++ base interface reference](cpp-api-reference.md) | Look up the semantics of maps, tasks, vehicles, paths, reservations, battery state, and the simulation loop. |
 | [Component extension guide](extension-guide.md) | Adapt routing, dispatch, and experimental policies through existing source-level extension points. |
 | [Stable CLI and output reference](stable-cli-reference.md) | Look up common commands, configuration, exit codes, and output fields. |
+| [On-demand yielding benchmark (Chinese)](../../experiments/deadlock/README.md) | Build and run variant C and follow its idle-vehicle relocation evidence. |
 | [Experimental interface reference](experimental-interfaces.md) | Check DQN, periodic replanning, charging-return priority, and the standalone CBS small-map examples. |
 
 ## Release and collaboration

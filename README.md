@@ -36,6 +36,7 @@ Windows PowerShell 从仓库根目录运行以下命令。Linux 将 `.\build\pv_
 | [battery.hpp](battery.hpp) | 车辆能耗、剩余电量和充电配置 |
 | [dqn_route.hpp](dqn_route.hpp) · [cbs_small_map.cpp](cbs_small_map.cpp) | 实验性 DQN 路由和独立 CBS 小图算例 |
 | [路网布局对照](experiments/layout_b_20261126/README.md) | 调整两条内部连接道方向的地图和复跑说明 |
+| [按需让行实验](experiments/deadlock/README.md) | C 方案的触发条件、命令行和占位恢复核验。 |
 | [订单波次实验](experiments/order_wave_20261126/README.md) | 独立产线订单队列、三类放单场景和复跑说明 |
 
 ## 手册与协作

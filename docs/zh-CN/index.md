@@ -21,6 +21,7 @@
 | [C++ 基础接口参考](cpp-api-reference.md) | 查地图、任务、车辆、路径、预约、电量和模拟循环的数据语义。 |
 | [组件扩展指南](extension-guide.md) | 在现有代码入口中接入或调整路由、指派和实验策略。 |
 | [稳定命令行与输出参考](stable-cli-reference.md) | 查常用命令、配置、退出码及输出字段。 |
+| [按需让行实验](../../experiments/deadlock/README.md) | 复跑方案 C，核查空闲车驶离与订单恢复。 |
 | [实验性接口参考](experimental-interfaces.md) | 查 DQN、周期性重规划、低电量返程优先和独立 CBS 小图算例。 |
 
 ## 发行与协作
